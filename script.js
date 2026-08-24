@@ -149,13 +149,15 @@ function initContactForm() {
 
   if (contactForm) {
     contactForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      
       const emailEndpoint = contactForm.getAttribute("action");
-      if (emailEndpoint.includes("EMAIL_KAMU@gmail.com")) {
-        alert("Silakan ganti 'EMAIL_KAMU@gmail.com' pada file index.html baris 203 dengan email Anda!");
-        return;
+
+      // Jika dibuka langsung dari file lokal (file://), gunakan submit form standar browser
+      if (window.location.protocol === "file:") {
+        if (btnText) btnText.textContent = "Mengirim...";
+        return; // Biarkan form submit native bekerja
       }
+
+      e.preventDefault();
 
       if (submitBtn) submitBtn.disabled = true;
       if (btnText) btnText.textContent = "Mengirim...";
@@ -179,14 +181,12 @@ function initContactForm() {
           }
           contactForm.reset();
         } else {
-          throw new Error("Gagal mengirim pesan");
+          // Jika AJAX gagal, submit secara native
+          contactForm.submit();
         }
       } catch (err) {
-        if (formStatus) {
-          formStatus.style.display = "block";
-          formStatus.style.color = "#EF4444";
-          formStatus.textContent = "Gagal mengirim pesan. Silakan coba lagi nanti.";
-        }
+        // Fallback: Kirim via form action standar
+        contactForm.submit();
       } finally {
         if (submitBtn) submitBtn.disabled = false;
         if (btnText) btnText.textContent = "Kirim Pesan";
