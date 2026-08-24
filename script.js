@@ -10,9 +10,9 @@ const words = [
 let wordIndex = 0;
 let charIndex = 0;
 let isDeleting = false;
-const typingDelay = 90;
-const erasingDelay = 50;
-const newWordDelay = 1600;
+const typingDelay = 80;
+const erasingDelay = 40;
+const newWordDelay = 1800;
 const typingElement = document.getElementById("typing-text");
 
 function type() {
@@ -34,46 +34,15 @@ function type() {
   } else if (isDeleting && charIndex === 0) {
     isDeleting = false;
     wordIndex = (wordIndex + 1) % words.length;
-    setTimeout(type, 400);
+    setTimeout(type, 300);
   } else {
     setTimeout(type, isDeleting ? erasingDelay : typingDelay);
   }
 }
 
 // ==========================================
-// Custom Butter-Smooth Sliding Scroll Animation
+// Smooth Sliding Scroll (Hardware Accelerated)
 // ==========================================
-function customSmoothScroll(targetY, duration = 800) {
-  const startY = window.pageYOffset || document.documentElement.scrollTop;
-  const distance = targetY - startY;
-  let startTime = null;
-
-  // Easing function: Ease-in-out cubic (mulus dan berakselerasi halus)
-  function easeInOutCubic(t, b, c, d) {
-    t /= d / 2;
-    if (t < 1) return (c / 2) * t * t * t + b;
-    t -= 2;
-    return (c / 2) * (t * t * t + 2) + b;
-  }
-
-  function step(currentTime) {
-    if (!startTime) startTime = currentTime;
-    const timeElapsed = currentTime - startTime;
-    const progress = Math.min(timeElapsed / duration, 1);
-    const scrollPos = easeInOutCubic(timeElapsed, startY, distance, duration);
-
-    window.scrollTo(0, scrollPos);
-
-    if (timeElapsed < duration) {
-      window.requestAnimationFrame(step);
-    } else {
-      window.scrollTo(0, targetY);
-    }
-  }
-
-  window.requestAnimationFrame(step);
-}
-
 function initSmoothScroll() {
   const links = document.querySelectorAll('a[href^="#"]');
 
@@ -86,16 +55,16 @@ function initSmoothScroll() {
       if (targetElement) {
         e.preventDefault();
 
-        // Hitung posisi dengan offset navbar tetap
         const navbar = document.getElementById("navbar");
         const navHeight = navbar ? navbar.offsetHeight : 70;
-        const elementPosition = targetElement.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - navHeight - 15;
+        const targetTop = targetElement.getBoundingClientRect().top + window.pageYOffset - navHeight - 10;
 
-        // Jalankan animasi slide halus
-        customSmoothScroll(Math.max(0, offsetPosition), 750);
+        window.scrollTo({
+          top: targetTop,
+          behavior: "smooth"
+        });
 
-        // Tutup menu mobile jika sedang terbuka
+        // Close mobile menu if open
         const navMenu = document.getElementById("nav-menu");
         const navToggle = document.getElementById("nav-toggle");
         if (navMenu && navMenu.classList.contains("active")) {
@@ -132,7 +101,6 @@ function initMobileMenu() {
       }
     });
 
-    // Tutup saat klik di luar menu
     document.addEventListener("click", (e) => {
       if (!navMenu.contains(e.target) && !navToggle.contains(e.target) && navMenu.classList.contains("active")) {
         navMenu.classList.remove("active");
@@ -147,21 +115,27 @@ function initMobileMenu() {
 }
 
 // ==========================================
-// Navbar Scroll Shadow Effect
+// High Performance Navbar Scroll (Passive)
 // ==========================================
 function initNavbarScroll() {
   const navbar = document.getElementById("navbar");
   if (!navbar) return;
 
+  let ticking = false;
+
   window.addEventListener("scroll", () => {
-    if (window.scrollY > 30) {
-      navbar.style.boxShadow = "0 10px 30px rgba(0, 0, 0, 0.5)";
-      navbar.style.background = "rgba(11, 15, 25, 0.95)";
-    } else {
-      navbar.style.boxShadow = "none";
-      navbar.style.background = "rgba(11, 15, 25, 0.85)";
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        if (window.pageYOffset > 30) {
+          navbar.classList.add("scrolled");
+        } else {
+          navbar.classList.remove("scrolled");
+        }
+        ticking = false;
+      });
+      ticking = true;
     }
-  });
+  }, { passive: true });
 }
 
 // ==========================================
@@ -189,7 +163,7 @@ function initContactForm() {
 // Initialize Everything on DOM Ready
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
-  if (words.length) setTimeout(type, 400);
+  if (words.length) setTimeout(type, 300);
   initSmoothScroll();
   initMobileMenu();
   initNavbarScroll();
