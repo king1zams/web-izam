@@ -139,7 +139,7 @@ function initNavbarScroll() {
 }
 
 // ==========================================
-// Contact Form Submission Handler (Direct to Email)
+// Contact Form Submission Handler (Direct to Telegram Bot)
 // ==========================================
 function initContactForm() {
   const contactForm = document.getElementById("contact-form");
@@ -149,44 +149,54 @@ function initContactForm() {
 
   if (contactForm) {
     contactForm.addEventListener("submit", async (e) => {
-      const emailEndpoint = contactForm.getAttribute("action");
-
-      // Jika dibuka langsung dari file lokal (file://), gunakan submit form standar browser
-      if (window.location.protocol === "file:") {
-        if (btnText) btnText.textContent = "Mengirim...";
-        return; // Biarkan form submit native bekerja
-      }
-
       e.preventDefault();
+
+      const name = document.getElementById("name")?.value.trim() || "";
+      const email = document.getElementById("email")?.value.trim() || "-";
+      const message = document.getElementById("message")?.value.trim() || "";
+
+      if (!name || !message) return;
+
+      const botToken = "8640521565:AAGwo5N3UIixTATDdmcseigi-5vpKp-onsE";
+      const chatId = "6370089344";
+
+      const textMessage = `🔔 *PESAN BARU DARI WEBSITE (izam.my.id)*\n\n👤 *Nama:* ${name}\n📧 *Email:* ${email}\n\n💬 *Pesan:*\n${message}\n\n🕒 _Waktu: ${new Date().toLocaleString('id-ID')}_`;
 
       if (submitBtn) submitBtn.disabled = true;
       if (btnText) btnText.textContent = "Mengirim...";
       if (formStatus) formStatus.style.display = "none";
 
       try {
-        const formData = new FormData(contactForm);
-        const response = await fetch(emailEndpoint, {
+        const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
           method: "POST",
-          body: formData,
           headers: {
-            'Accept': 'application/json'
-          }
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: textMessage,
+            parse_mode: "Markdown"
+          })
         });
 
-        if (response.ok) {
+        const data = await response.json();
+
+        if (data.ok) {
           if (formStatus) {
             formStatus.style.display = "block";
             formStatus.style.color = "#10B981";
-            formStatus.textContent = "✓ Pesan berhasil dikirim langsung ke email!";
+            formStatus.textContent = "✓ Pesan berhasil dikirim! Terima kasih.";
           }
           contactForm.reset();
         } else {
-          // Jika AJAX gagal, submit secara native
-          contactForm.submit();
+          throw new Error("Telegram API error");
         }
-      } catch (err) {
-        // Fallback: Kirim via form action standar
-        contactForm.submit();
+      } catch (error) {
+        if (formStatus) {
+          formStatus.style.display = "block";
+          formStatus.style.color = "#EF4444";
+          formStatus.textContent = "Gagal mengirim pesan. Silakan coba lagi nanti.";
+        }
       } finally {
         if (submitBtn) submitBtn.disabled = false;
         if (btnText) btnText.textContent = "Kirim Pesan";
