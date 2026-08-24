@@ -139,22 +139,58 @@ function initNavbarScroll() {
 }
 
 // ==========================================
-// Contact Form Submission Handler
+// Contact Form Submission Handler (Direct to Email)
 // ==========================================
 function initContactForm() {
   const contactForm = document.getElementById("contact-form");
+  const submitBtn = document.getElementById("submit-btn");
+  const btnText = document.getElementById("btn-text");
+  const formStatus = document.getElementById("form-status");
 
   if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
+    contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       
-      const name = document.getElementById("name")?.value || "";
-      const email = document.getElementById("email")?.value || "";
-      const message = document.getElementById("message")?.value || "";
+      const emailEndpoint = contactForm.getAttribute("action");
+      if (emailEndpoint.includes("EMAIL_KAMU@gmail.com")) {
+        alert("Silakan ganti 'EMAIL_KAMU@gmail.com' pada file index.html baris 203 dengan email Anda!");
+        return;
+      }
 
-      alert(`Terima kasih, ${name}!\n\nPesan Anda berhasil dikirim.\n(Anda dapat menghubungkan form ini ke Formspree atau WhatsApp secara langsung)`);
-      
-      contactForm.reset();
+      if (submitBtn) submitBtn.disabled = true;
+      if (btnText) btnText.textContent = "Mengirim...";
+      if (formStatus) formStatus.style.display = "none";
+
+      try {
+        const formData = new FormData(contactForm);
+        const response = await fetch(emailEndpoint, {
+          method: "POST",
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          if (formStatus) {
+            formStatus.style.display = "block";
+            formStatus.style.color = "#10B981";
+            formStatus.textContent = "✓ Pesan berhasil dikirim langsung ke email!";
+          }
+          contactForm.reset();
+        } else {
+          throw new Error("Gagal mengirim pesan");
+        }
+      } catch (err) {
+        if (formStatus) {
+          formStatus.style.display = "block";
+          formStatus.style.color = "#EF4444";
+          formStatus.textContent = "Gagal mengirim pesan. Silakan coba lagi nanti.";
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (btnText) btnText.textContent = "Kirim Pesan";
+      }
     });
   }
 }

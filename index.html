@@ -61,7 +61,7 @@
           <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
           <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
           <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="mailto:kontak@izam.my.id" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+          <a href="mailto:ijampp123@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
         </div>
       </div>
 
@@ -178,7 +178,7 @@
               <div class="icon"><i class="fa-solid fa-envelope"></i></div>
               <div>
                 <h4>Email</h4>
-                <p>kontak@izam.my.id</p>
+                <p>ijampp123@gmail.com</p>
               </div>
             </div>
 
@@ -200,7 +200,12 @@
           </div>
         </div>
 
-        <form class="contact-form" id="contact-form">
+        <form class="contact-form" id="contact-form" action="https://formsubmit.co/ijampp123@gmail.com" method="POST">
+          <!-- Konfigurasi FormSubmit -->
+          <input type="hidden" name="_subject" value="Pesan Baru dari Web Portofolio izam.my.id!">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+
           <div class="form-group">
             <label for="name">Nama Lengkap</label>
             <input type="text" id="name" name="name" placeholder="Nama Anda" required>
@@ -208,7 +213,7 @@
 
           <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="email@anda.com" required>
+            <input type="email" id="email" name="email" placeholder="email@pengirim.com" required>
           </div>
 
           <div class="form-group">
@@ -216,9 +221,11 @@
             <textarea id="message" name="message" rows="5" placeholder="Tuliskan pesan Anda di sini..." required></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block">
-            <i class="fa-solid fa-paper-plane"></i> Kirim Pesan
+          <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+            <i class="fa-solid fa-paper-plane"></i> <span id="btn-text">Kirim Pesan</span>
           </button>
+          
+          <div id="form-status" style="display: none; text-align: center; margin-top: 0.75rem; font-size: 0.9rem; font-weight: 600;"></div>
         </form>
       </div>
     </div>
